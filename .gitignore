@@ -17,3 +17,6 @@ dist/
 build/
 .claude/scheduled_tasks.lock
 .cursor/
+
+# local MCP config (contains API key)
+.mcp.json
