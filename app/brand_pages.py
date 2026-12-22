@@ -6,6 +6,8 @@ from html import escape
 
 from fastapi.responses import HTMLResponse
 
+from app.config import settings
+
 STATIC_BG = "/static/nakatomi-plaza-bg.jpg"
 
 _BASE_STYLES = """
@@ -211,13 +213,24 @@ def esc(s: str) -> str:
     return escape(s, quote=True)
 
 
+def brand(html: str) -> str:
+    """Substitute brand placeholders. Mirrors the ``%%BG_URL%%`` idiom above so
+    the same call works for f-string and plain-string page bodies alike."""
+    return html.replace("%%BRAND%%", esc(settings.BRAND_NAME)).replace(
+        "%%BRAND_SHORT%%", esc(settings.BRAND_SHORT)
+    ).replace("%%BRAND_COMPANY%%", esc(settings.BRAND_COMPANY))
+
+
+
 def account_page(
     title: str, body: str, *, status_code: int = 200, referrer_policy: str = "no-referrer"
 ) -> HTMLResponse:
     return HTMLResponse(
-        f"""<!doctype html>
+        brand(
+            f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} · Nakatomi</title></head><body><main><h1>{esc(title)}</h1>{body}</main></body></html>""",
+<title>{esc(title)} · %%BRAND_SHORT%%</title></head><body><main><h1>{esc(title)}</h1>{body}</main></body></html>"""
+        ),
         status_code=status_code,
         headers={
             "Cache-Control": "no-store",
@@ -230,11 +243,11 @@ def account_page(
 
 def _shell(*, title: str, body: str, extra_head: str = "", panel_class: str = "panel") -> str:
     styles = _BASE_STYLES.replace("%%BG_URL%%", STATIC_BG)
-    return f"""<!doctype html>
+    return brand(f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>{esc(title)} · Nakatomi</title>
+<title>{esc(title)} · %%BRAND_SHORT%%</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light" />
 {extra_head}
@@ -247,7 +260,7 @@ def _shell(*, title: str, body: str, extra_head: str = "", panel_class: str = "p
   </div>
 </div>
 </body>
-</html>"""
+</html>""")
 
 
 def render_status_page(
@@ -272,7 +285,7 @@ def render_status_page(
         actions.append(f'<a class="btn secondary" href="{esc(secondary_href)}">{esc(secondary_label)}</a>')
     actions_html = f'<div class="actions">{"".join(actions)}</div>' if actions else ""
     body = f"""
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <span class="badge {badge_class}">{esc(badge_text)}</span>
     <h1>{esc(headline)}</h1>
     <p class="lede">{esc(message)}</p>
@@ -313,7 +326,7 @@ def render_authorize_page(
     """
     )
     body = f"""
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <h1>Authorize application</h1>
     <p class="lede">Sign in to grant <strong>{esc(client_name)}</strong> access to your workspace via MCP.</p>
     <div class="client-box">
@@ -343,10 +356,10 @@ def render_authorize_page(
 
 def render_login_landing() -> str:
     body = """
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <h1>Sign in</h1>
     <p class="lede">Human sign-in for MCP connectors happens through the OAuth flow started by your agent client (Claude Desktop, Cursor, ChatGPT, and others).</p>
-    <p class="lede">Open your connector settings and add this server URL — you will be redirected here to authorize with your Nakatomi credentials.</p>
+    <p class="lede">Open your connector settings and add this server URL — you will be redirected here to authorize with your %%BRAND_SHORT%% credentials.</p>
     <a class="btn" href="/docs">API documentation</a>
     <a class="btn secondary" href="/">Return home</a>
     <p class="foot">Need an account? Use bootstrap on a fresh install or ask your workspace admin.</p>
@@ -357,7 +370,7 @@ def render_login_landing() -> str:
 def render_welcome_page(*, error: str | None = None, form_action: str = "/welcome/signup") -> str:
     error_html = f'<div class="alert err">{esc(error)}</div>' if error else ""
     body = f"""
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <h1>Claim this instance</h1>
     <p class="lede">One form creates your workspace, owner account, and agent API key. The key is shown exactly once.</p>
     {error_html}
@@ -398,13 +411,13 @@ def render_bootstrap_success(
         f'curl -H "Authorization: Bearer $KEY" -H "X-Workspace: {workspace_slug}" $BASE/contacts'
     )
     body = f"""
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <span class="badge ok">Ready</span>
-    <h1>Nakatomi is yours</h1>
+    <h1>%%BRAND_SHORT%% is yours</h1>
     <p class="lede">Workspace <strong>{esc(workspace_slug)}</strong> is live. You ({esc(email)}) are the owner.</p>
     <h2 class="section">Your API key</h2>
     <code class="key-box">{esc(api_key)}</code>
-    <div class="warn-box">Save this key now. Nakatomi never shows it again. Revoke and mint a new one if you lose it.</div>
+    <div class="warn-box">Save this key now. %%BRAND_SHORT%% never shows it again. Revoke and mint a new one if you lose it.</div>
     <h2 class="section">Wire up an agent</h2>
     <pre class="code-block">{esc(curl_example)}</pre>
     <p class="lede">For Claude Desktop or Cursor: add <strong>{esc(base_url)}</strong> as a custom connector — OAuth sign-in uses this email and password.</p>
@@ -417,7 +430,7 @@ def render_bootstrap_success(
 
 def render_already_initialized() -> str:
     body = """
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <h1>Already initialized</h1>
     <p class="lede">This instance has an owner. Sign in through your MCP connector or use an API key from your workspace admin.</p>
     <a class="btn" href="/oauth/login">Sign in help</a>
@@ -430,7 +443,7 @@ def render_oauth_complete(*, client_name: str, continue_url: str, delay_seconds:
     safe = esc(continue_url)
     extra = f'<meta http-equiv="refresh" content="{delay_seconds};url={safe}" />'
     body = f"""
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <span class="badge ok">Authorized</span>
     <h1>You are connected</h1>
     <p class="lede"><strong>{esc(client_name)}</strong> can access your workspace. Returning you to the application…</p>
@@ -443,7 +456,7 @@ def render_oauth_complete(*, client_name: str, continue_url: str, delay_seconds:
 
 def render_dashboard_disabled() -> str:
     body = """
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <h1>Audit dashboard is off</h1>
     <p class="lede">This deployment has the read-only audit UI disabled. Agents should use the REST API and MCP with a workspace API key.</p>
     <p class="lede">To enable locally, set <strong>DASHBOARD_ENABLED=true</strong> and restart the app, then open <strong>/dashboard</strong> again.</p>

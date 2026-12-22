@@ -1,21 +1,39 @@
-# Nakatomi
+# Achaia Growth OS
 
-**The open-source CRM built for AI agents.**
+**The agentic growth operating system — CRM, campaigns, and automation under one control plane.**
 
-Nakatomi is a **headless, agent-first, self-hostable CRM** designed to be operated by AI agents through **MCP, REST, A2A, and agent-native discovery**.
+Achaia Growth OS is a **self-hostable, agent-first platform** by [Achaia Labs](https://github.com/imgurujeet).
+Agents operate it through **MCP, REST, A2A, and ACP**; humans stay in the loop where it matters.
 
-It is not a traditional CRM with an AI assistant bolted on.
+It is not a traditional CRM with an AI assistant bolted on. It is the **system of
+record and control plane** for an agent workforce: every action an agent takes is
+stored, policy-checked, logged to a timeline, and auditable.
 
-**The agent is the primary user. Humans stay in the loop when it matters.**
+You own the server. You own the database. You own the data. Your agents operate it.
 
-Nakatomi provides the persistent, structured business state agents need to operate a CRM through MCP, REST, A2A, and agent-native discovery: people, companies, deals, relationships, activities, tasks, files, timelines, policies, approvals, and audit history.
-
-You own the server.  
-You own the database.  
-You own the data.  
-Your agents operate it.
+**Status:** the engine (CRM core, protocols, approvals, audit) is production-shaped
+and inherited from Nakatomi. The Achaia product layer — unified UI, channel
+connectors (ads / social / video), workflow engine, and growth analytics — is
+in active development. Expect breaking changes.
 
 **MIT licensed.**
+
+## Credit
+
+Achaia Growth OS is a fork of **[Nakatomi CRM](https://github.com/mrdulasolutions/NakatomiCRM)**
+by Matt Dula, used and extended under the MIT License. The CRM core, the
+MCP/A2A/ACP protocol surface, and the audit/timeline architecture are his work.
+Achaia Labs is responsible for the product layer built on top; upstream is not
+affiliated with, and does not endorse, this fork.
+
+See [`LICENSE`](./LICENSE) for the original copyright notice, which is retained
+in full, and [`AUTHORS.md`](./AUTHORS.md) for upstream authorship.
+
+Documentation below describes the inherited engine and still refers to it as
+Nakatomi; protocol identifiers (the `nk_` key prefix, `nakatomi.*` protocol
+strings) are intentionally unchanged to preserve compatibility.
+
+---
 
 **→ [Run Nakatomi in 5 minutes](./docs/5-MINUTE-AGENT.md)** — workspace, MCP, one agent workflow, REST verify.
 

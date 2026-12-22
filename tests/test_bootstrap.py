@@ -7,6 +7,7 @@ HTML form path."""
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
+from app.config import settings
 
 
 def test_root_serves_welcome_html_on_fresh_install(client: TestClient) -> None:
@@ -116,7 +117,7 @@ def test_welcome_form_submission_returns_html_with_key(client: TestClient) -> No
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
     body = r.text
-    assert "Nakatomi is yours" in body
+    assert f"{settings.BRAND_SHORT} is yours" in body
     assert "form@example.com" in body
     # API key surfaces in the rendered success page exactly once
     assert "nk_" in body

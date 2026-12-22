@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import String, cast, or_, select
 from sqlalchemy.orm import Session
 
-from app.brand_pages import dashboard_stylesheet, render_dashboard_disabled
+from app.brand_pages import brand, dashboard_stylesheet, render_dashboard_disabled
 from app.browser_sessions import (
     browser_principal,
     clear_session,
@@ -36,7 +36,7 @@ _DASHBOARD_HTML = (
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Audit dashboard · Nakatomi</title>
+  <title>Audit dashboard · %%BRAND_SHORT%%</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light" />
   <style>
@@ -49,7 +49,7 @@ _DASHBOARD_HTML = (
 <div class="dash-shell">
 <header class="dash-header">
   <div class="dash-brand">
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <h1 class="dash-title">Audit dashboard</h1>
   </div>
   <span id="ws" class="dash-meta"></span>
@@ -68,7 +68,7 @@ _DASHBOARD_HTML = (
 
 <div id="auth-wrap" class="dash-auth-wrap" hidden>
   <div id="auth" class="dash-auth">
-    <p class="mark">Nakatomi CRM</p>
+    <p class="mark">%%BRAND%%</p>
     <h2>Sign in</h2>
     <form id="login-form">
       <label for="email">Email</label>
@@ -607,7 +607,7 @@ document.getElementById("test-agent").onclick = async () => {
   }
   try {
     const {response, result} = await send("initialize", {
-      protocolVersion: "2024-11-05", capabilities: {}, clientInfo: {name: "Nakatomi dashboard", version: "1"},
+      protocolVersion: "2024-11-05", capabilities: {}, clientInfo: {name: "%%BRAND_SHORT%% dashboard", version: "1"},
     }, 1);
     headers["MCP-Protocol-Version"] = result.protocolVersion;
     const sessionId = response.headers.get("Mcp-Session-Id");
@@ -634,7 +634,7 @@ init();
 def dashboard(request: Request) -> HTMLResponse:
     if not settings.DASHBOARD_ENABLED:
         return HTMLResponse(render_dashboard_disabled(), status_code=404)
-    response = HTMLResponse(_DASHBOARD_HTML, headers={"Cache-Control": "no-store", "X-Frame-Options": "DENY"})
+    response = HTMLResponse(brand(_DASHBOARD_HTML), headers={"Cache-Control": "no-store", "X-Frame-Options": "DENY"})
     if request.cookies.get("nk_dashboard_key"):
         response.delete_cookie("nk_dashboard_key")
     return response
@@ -686,7 +686,7 @@ def _dashboard_user(request: Request, db: Session = Depends(get_db)) -> Principa
         raise HTTPException(403, "Same-origin request required")
     principal = browser_principal(request, db)
     if not principal or not principal.user:
-        raise HTTPException(401, "Sign in to Nakatomi")
+        raise HTTPException(401, f"Sign in to {settings.BRAND_SHORT}")
     return principal
 
 

@@ -24,6 +24,14 @@ class Settings(BaseSettings):
             return "postgresql+psycopg://" + v[len("postgresql://") :]
         return v
 
+    # Brand / white-label display strings. These affect UI text only.
+    # Protocol identifiers (the ``nk_`` API key prefix, ``nakatomi.*`` protocol
+    # names, ``/nakatomi.txt``) are deliberately NOT derived from these, so
+    # existing API keys and agent integrations keep working.
+    BRAND_NAME: str = "Achaia Growth OS"
+    BRAND_SHORT: str = "Achaia"
+    BRAND_COMPANY: str = "Achaia Labs"
+
     SECRET_KEY: str = "insecure-dev-key-change-me"
     ENVIRONMENT: str = "development"
     LOG_LEVEL: str = "INFO"
